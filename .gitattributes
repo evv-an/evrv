@@ -1,0 +1,4 @@
+# Board/tool config files: exclude from GitHub's language stats
+*.tcl linguist-vendored
+*.sdc linguist-vendored
+*.qsf linguist-vendored
