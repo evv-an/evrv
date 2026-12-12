@@ -1,0 +1,20 @@
+# Quartus build output
+db/
+incremental_db/
+qdb/
+output_files/
+tmp-clearbox/
+greybox_tmp/
+*.qws
+
+# Simulation output
+*.vcd
+*.fst
+*.vvp
+obj_dir/
+build/
+
+# Compiled programs
+*.o
+*.elf
+*.bin
