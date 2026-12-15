@@ -37,7 +37,9 @@ module alu_tb;                // no ports: nothing connects to a testbench from 
         check(4'b0010, 32'hFFFFFFFF, 32'd1, 32'd1);   // slt: -1 < 1
         check(4'b0010, 32'd1, 32'hFFFFFFFF, 32'd0);   // slt: 1 < -1
         check(4'b0010, 32'hFFFFFFFD, 32'hFFFFFFFF, 32'd1);   // slt: -3 < -1
-
+        check(4'b1101, 32'h80000000, 32'd4, 32'hF8000000);   // sra: negative, sign bit copies in
+        check(4'b1101, 32'h70000000, 32'd4, 32'h07000000);   // sra: positive, behaves like srl
+        check(4'b1101, 32'hFFFFFFF0, 32'd2, 32'hFFFFFFFC);   // sra: -16 >> 2
 
         $finish;                               // end the simulation
     end
