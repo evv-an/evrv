@@ -30,6 +30,9 @@ module alu_tb;                // no ports: nothing connects to a testbench from 
         check(4'b0001, 32'd1, 32'd33, 32'd2);   // edge case
         check(4'b0101, 32'h80000000, 32'd4, 32'h08000000);  // edge case
         check(4'b0101, 32'hFFFFFFFF, 32'd0, 32'hFFFFFFFF);  // edge case
+        check(4'b0011, 32'd3, 32'd5, 32'd1);   // sltu: 3 < 5?
+        check(4'b0011, 32'd5, 32'd3, 32'd0);   // sltu: 5 < 3?
+        check(4'b0011, 32'hFFFFFFFF, 32'd1, 32'd0);   // sltu: huge unsigned vs 1
         $finish;                               // end the simulation
     end
 endmodule
