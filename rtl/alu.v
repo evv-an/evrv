@@ -7,11 +7,13 @@ module alu(input [31:0] a,
 
     always @ (*)
     case (alu_control)           //numbering scheme for cases different to make decoding simpler later on
-        4'b0000: result = a + b; //add
-        4'b1000: result = a - b; //sub
-        4'b0100: result = a ^ b; //xor
-        4'b0110: result = a | b; //or
-        4'b0111: result = a & b; //and
+        4'b0000: result = a + b;        //add
+        4'b1000: result = a - b;        //sub
+        4'b0100: result = a ^ b;        //xor
+        4'b0110: result = a | b;        //or
+        4'b0111: result = a & b;        //and
+        4'b0001: result = a << b[4:0];  //sll
+        4'b0101: result = a >> b[4:0];  //srl
         default: result = 32'd0;
     endcase
 
