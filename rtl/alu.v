@@ -15,6 +15,7 @@ module alu(input [31:0] a,
         4'b0001: result = a << b[4:0];  //sll
         4'b0101: result = a >> b[4:0];  //srl
         4'b0011: result = {31'd0, (a < b)}; //sltu
+        4'b0010: result = {31'd0, (a[31] != b[31]) ? a[31] : (a < b)}; //slt
         default: result = 32'd0;
     endcase
 
