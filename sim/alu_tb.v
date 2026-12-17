@@ -1,8 +1,8 @@
-module alu_tb;                // no ports: nothing connects to a testbench from outside
+module alu_tb;
 
-    reg  [31:0] a, b;           // inputs we control  -> reg (we assign them values)
-    reg  [3:0] alu_control;            
-    wire [31:0] result;             // output we observe  -> wire
+    reg  [31:0] a, b;
+    reg  [3:0] alu_control;
+    wire [31:0] result;
 
     alu dut(a, b, alu_control, result);
 
@@ -17,15 +17,15 @@ module alu_tb;                // no ports: nothing connects to a testbench from 
         else
             $display("FAIL  op=%b  a=%h  b=%h  result=%h  expected=%h", op, x, y, result, expected);
     end
-    endtask                            
+    endtask
 
-    initial begin               
+    initial begin
         check(4'b0000, 32'd5, 32'd3, 32'd8);   // add
         check(4'b1000, 32'd5, 32'd3, 32'd2);   // sub
         check(4'b0100, 32'd5, 32'd3, 32'd6);   // xor
         check(4'b0110, 32'd5, 32'd3, 32'd7);   // or
         check(4'b0111, 32'd5, 32'd3, 32'd1);   // and
-        check(4'b0001, 32'd5, 32'd3, 32'd40);   // sll 
+        check(4'b0001, 32'd5, 32'd3, 32'd40);   // sll
         check(4'b0101, 32'd5, 32'd3, 32'd0);   // srl
         check(4'b0001, 32'd1, 32'd33, 32'd2);   // edge case
         check(4'b0101, 32'h80000000, 32'd4, 32'h08000000);  // edge case
@@ -41,6 +41,6 @@ module alu_tb;                // no ports: nothing connects to a testbench from 
         check(4'b1101, 32'h70000000, 32'd4, 32'h07000000);   // sra: positive, behaves like srl
         check(4'b1101, 32'hFFFFFFF0, 32'd2, 32'hFFFFFFFC);   // sra: -16 >> 2
 
-        $finish;                               // end the simulation
+        $finish;
     end
 endmodule
