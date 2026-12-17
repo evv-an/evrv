@@ -18,8 +18,10 @@ wire [31:0] alu_result;
 wire [31:0] rs1_data;
 wire [31:0] rs2_data;
 
+wire [3:0] alu_control = (funct3 == 3'b101) ? {instr[30], funct3} : {1'b0, funct3};
+
 regfile my_regfile(clk, 1'b1, rs1, 5'd0, rd, alu_result, rs1_data, rs2_data);
-alu my_alu(rs1_data, imm_i_ext, 4'b0000, alu_result);
+alu my_alu(rs1_data, imm_i_ext, alu_control, alu_result);
 
 always @ (posedge clk)
     if (rst)

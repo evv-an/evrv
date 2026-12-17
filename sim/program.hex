@@ -1,3 +1,14 @@
-00500093  // addi x1, x0, 5     x1 = 5
-00308113  // addi x2, x1, 3     x2 = 8
-fff10193  // addi x3, x2, -1    x3 = 7
+00500093  // addi  x1, x0, 5     x1 = 5
+00308113  // addi  x2, x1, 3     x2 = 8
+fff10193  // addi  x3, x2, -1    x3 = 7
+00a1a213  // slti  x4, x3, 10    x4 = 1
+fff1a293  // slti  x5, x3, -1    x5 = 0
+fff1b313  // sltiu x6, x3, -1    x6 = 1
+0ff1c393  // xori  x7, x3, 255   x7 = 0xF8
+0301e413  // ori   x8, x3, 0x30  x8 = 0x37
+0031f493  // andi  x9, x3, 3     x9 = 3
+00409513  // slli  x10, x1, 4    x10 = 0x50
+ff000593  // addi  x11, x0, -16  x11 = 0xFFFFFFF0
+0045d613  // srli  x12, x11, 4   x12 = 0x0FFFFFFF
+4025d693  // srai  x13, x11, 2   x13 = 0xFFFFFFFC
+fff0c713  // xori  x14, x1, -1   x14 = 0xFFFFFFFA
