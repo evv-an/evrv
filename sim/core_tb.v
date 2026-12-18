@@ -23,7 +23,7 @@ module core_tb;
         @(negedge clk);   // hold reset through the first rising edge, so pc starts at 0
         rst = 0;
 
-        repeat (26) begin
+        repeat (31) begin
             $display("pc=%h  instr=%h", dut.pc, dut.instr);
             @(negedge clk);
         end
@@ -53,6 +53,11 @@ module core_tb;
         check_reg(5'd23, 32'h000000FF);   // or
         check_reg(5'd24, 32'h00000030);   // and
         check_reg(5'd25, 32'h00000005);   // add reading x0 after a write to x0
+        check_reg(5'd26, 32'h00000004);   // addi
+        check_reg(5'd27, 32'hDEADBEEF);   // lw, address 0
+        check_reg(5'd28, 32'h12345678);   // lw, address 4
+        check_reg(5'd29, 32'hCAFEF00D);   // lw, base register + offset
+        check_reg(5'd30, 32'hDEADBEEF);   // lw, negative offset
 
         if (errors == 0)
             $display("ALL TESTS PASSED");

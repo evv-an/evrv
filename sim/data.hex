@@ -1,0 +1,3 @@
+deadbeef  // word 0, address 0x00
+12345678  // word 1, address 0x04
+cafef00d  // word 2, address 0x08

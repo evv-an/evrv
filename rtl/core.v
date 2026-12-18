@@ -4,8 +4,10 @@ module core(input clk,
 
 reg [31:0] pc;
 reg [31:0] imem [0:255];
+reg [31:0] dmem [0:255];
 
 initial $readmemh("sim/program.hex", imem);
+initial $readmemh("sim/data.hex", dmem);
 wire [31:0] instr = imem[pc[9:2]];
 wire [11:0] imm_i = instr[31:20];
 wire [31:0] imm_i_ext = {{20{imm_i[11]}}, imm_i};
@@ -18,13 +20,18 @@ wire [6:0] opcode = instr[6:0];
 wire [31:0] alu_result;
 wire [31:0] rs1_data;
 wire [31:0] rs2_data;
+wire [31:0] load_data = dmem[alu_result[9:2]];
+wire is_load = (opcode == 7'b0000011) ? 1'b1 : 1'b0;
 
+wire is_itype = (opcode == 7'b0010011) ? 1'b1 : 1'b0;
 wire is_rtype = (opcode == 7'b0110011) ? 1'b1 : 1'b0;
+wire reg_write = (is_load || is_rtype || is_itype) ? 1'b1 : 1'b0;
+
 wire [31:0] alu_b = is_rtype ? rs2_data : imm_i_ext;
+wire [31:0] wb_data = (is_load == 1'b1) ? load_data : alu_result;
+wire [3:0] alu_control = ((is_load == 1'b1) ? 4'b0000 : (is_rtype == 1'b1 || funct3 == 3'b101) ? {instr[30], funct3} : {1'b0, funct3});
 
-wire [3:0] alu_control = ((is_rtype == 1'b1) || (funct3 == 3'b101)) ? {instr[30], funct3} : {1'b0, funct3};
-
-regfile my_regfile(clk, 1'b1, rs1, rs2, rd, alu_result, rs1_data, rs2_data);
+regfile my_regfile(clk, reg_write, rs1, rs2, rd, wb_data, rs1_data, rs2_data);
 alu my_alu(rs1_data, alu_b, alu_control, alu_result);
 
 always @ (posedge clk)
