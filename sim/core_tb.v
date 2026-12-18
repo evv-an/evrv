@@ -23,7 +23,7 @@ module core_tb;
         @(negedge clk);   // hold reset through the first rising edge, so pc starts at 0
         rst = 0;
 
-        repeat (14) begin
+        repeat (26) begin
             $display("pc=%h  instr=%h", dut.pc, dut.instr);
             @(negedge clk);
         end
@@ -42,6 +42,17 @@ module core_tb;
         check_reg(5'd12, 32'h0FFFFFFF);   // srli
         check_reg(5'd13, 32'hFFFFFFFC);   // srai
         check_reg(5'd14, 32'hFFFFFFFA);   // xori with -1 (bitwise NOT)
+        check_reg(5'd15, 32'h0000000D);   // add
+        check_reg(5'd16, 32'hFFFFFFFD);   // sub
+        check_reg(5'd17, 32'h00000028);   // sll
+        check_reg(5'd18, 32'h00000001);   // slt
+        check_reg(5'd19, 32'h00000000);   // sltu
+        check_reg(5'd20, 32'h000000CF);   // xor
+        check_reg(5'd21, 32'h1FFFFFFE);   // srl
+        check_reg(5'd22, 32'hFFFFFFFE);   // sra
+        check_reg(5'd23, 32'h000000FF);   // or
+        check_reg(5'd24, 32'h00000030);   // and
+        check_reg(5'd25, 32'h00000005);   // add reading x0 after a write to x0
 
         if (errors == 0)
             $display("ALL TESTS PASSED");
