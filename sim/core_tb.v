@@ -19,11 +19,22 @@ module core_tb;
     end
     endtask
 
+    task check_mem(input [7:0] w, input [31:0] expected);
+    begin
+        if (dut.dmem[w] == expected)
+            $display("PASS  dmem[%0d]=%h", w, dut.dmem[w]);
+        else begin
+            $display("FAIL  dmem[%0d]=%h  expected=%h", w, dut.dmem[w], expected);
+            errors = errors + 1;
+        end
+    end
+    endtask
+
     initial begin
         @(negedge clk);   // hold reset through the first rising edge, so pc starts at 0
         rst = 0;
 
-        repeat (31) begin
+        repeat (35) begin
             $display("pc=%h  instr=%h", dut.pc, dut.instr);
             @(negedge clk);
         end
@@ -58,6 +69,10 @@ module core_tb;
         check_reg(5'd28, 32'h12345678);   // lw, address 4
         check_reg(5'd29, 32'hCAFEF00D);   // lw, base register + offset
         check_reg(5'd30, 32'hDEADBEEF);   // lw, negative offset
+        check_reg(5'd31, 32'h0000000D);   // lw reading back a stored word
+        check_mem(8'd3,  32'h0000000D);   // sw
+        check_mem(8'd5,  32'hFFFFFFFD);   // sw, base register + offset
+        check_mem(8'd0,  32'h000000F8);   // sw, negative offset
 
         if (errors == 0)
             $display("ALL TESTS PASSED");

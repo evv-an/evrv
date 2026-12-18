@@ -29,3 +29,7 @@ fff0c713  // xori  x14, x1, -1    x14 = 0xFFFFFFFA
 00402e03  // lw    x28, 4(x0)     x28 = dmem word 1
 004d2e83  // lw    x29, 4(x26)    x29 = dmem word 2
 ffcd2f03  // lw    x30, -4(x26)   x30 = dmem word 0 (negative offset)
+00f02623  // sw    x15, 12(x0)    dmem word 3 = 13
+010d2823  // sw    x16, 16(x26)   dmem word 5 = -3 (base + offset)
+fe7d2e23  // sw    x7, -4(x26)    dmem word 0 = 0xF8 (negative offset)
+00c02f83  // lw    x31, 12(x0)    x31 = 13 (read back the store)
