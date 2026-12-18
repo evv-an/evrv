@@ -25,13 +25,23 @@ wire [31:0] rs2_data;
 wire [31:0] load_data = dmem[alu_result[9:2]];
 wire is_load = (opcode == 7'b0000011) ? 1'b1 : 1'b0;
 wire is_store = (opcode == 7'b0100011) ? 1'b1 : 1'b0;
-
 wire is_itype = (opcode == 7'b0010011) ? 1'b1 : 1'b0;
 wire is_rtype = (opcode == 7'b0110011) ? 1'b1 : 1'b0;
 wire reg_write = (is_load || is_rtype || is_itype) ? 1'b1 : 1'b0;
 
+wire [7:0] load_byte = (alu_result[1:0] == 2'b00) ? load_data[7:0] :
+                       (alu_result[1:0] == 2'b01) ? load_data[15:8] :
+                       (alu_result[1:0] == 2'b10) ? load_data[23:16] :
+                                                    load_data[31:24];
+wire [15:0] load_half = (alu_result[1] == 1'b0) ? load_data[15:0] : load_data[31:16];
+wire [31:0] load_value = (funct3 == 3'b000) ? {{24{load_byte[7]}}, load_byte} :
+                         (funct3 == 3'b001) ? {{16{load_half[15]}}, load_half} : 
+                         (funct3 == 3'b100) ? {24'd0, load_byte} :
+                         (funct3 == 3'b101) ? {16'd0, load_half} : 
+                                              load_data;
+
 wire [31:0] alu_b = is_rtype ? rs2_data : (is_store ? imm_s_ext : imm_i_ext);
-wire [31:0] wb_data = (is_load == 1'b1) ? load_data : alu_result;
+wire [31:0] wb_data = (is_load == 1'b1) ? load_value : alu_result;
 wire [3:0] alu_control = ((is_load || is_store) ? 4'b0000 : (is_rtype == 1'b1 || funct3 == 3'b101) ? {instr[30], funct3} : {1'b0, funct3});
 
 regfile my_regfile(clk, reg_write, rs1, rs2, rd, wb_data, rs1_data, rs2_data);

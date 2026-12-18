@@ -74,6 +74,28 @@ module core_tb;
         check_mem(8'd5,  32'hFFFFFFFD);   // sw, base register + offset
         check_mem(8'd0,  32'h000000F8);   // sw, negative offset
 
+
+        // second part of the program: byte and halfword loads, reusing x1-x14
+        repeat (14) begin
+            $display("pc=%h  instr=%h", dut.pc, dut.instr);
+            @(negedge clk);
+        end
+
+        check_reg(5'd1,  32'h00000078);   // lb
+        check_reg(5'd2,  32'h00000012);   // lb, top byte of the word
+        check_reg(5'd3,  32'hFFFFFFF0);   // lb, negative byte
+        check_reg(5'd4,  32'h000000F0);   // lbu, same byte, zero-extended
+        check_reg(5'd5,  32'hFFFFFFCA);   // lb
+        check_reg(5'd6,  32'h000000FE);   // lbu
+        check_reg(5'd7,  32'h00005678);   // lh, lower half
+        check_reg(5'd8,  32'h00001234);   // lh, upper half
+        check_reg(5'd9,  32'hFFFFCAFE);   // lh, negative half
+        check_reg(5'd10, 32'h0000CAFE);   // lhu, same half, zero-extended
+        check_reg(5'd11, 32'h0000F00D);   // lhu
+        check_reg(5'd12, 32'hFFFFF00D);   // lh
+        check_reg(5'd13, 32'hCAFEF00D);   // lw still works
+        check_reg(5'd14, 32'hFFFFFFF8);   // lb of a byte written by sw
+
         if (errors == 0)
             $display("ALL TESTS PASSED");
         else
