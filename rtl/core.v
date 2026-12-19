@@ -39,6 +39,12 @@ wire [31:0] load_value = (funct3 == 3'b000) ? {{24{load_byte[7]}}, load_byte} :
                          (funct3 == 3'b100) ? {24'd0, load_byte} :
                          (funct3 == 3'b101) ? {16'd0, load_half} : 
                                               load_data;
+wire [31:0] store_data = (funct3 == 3'b000) ? {4{rs2_data[7:0]}} :
+                         (funct3 == 3'b001) ? {2{rs2_data[15:0]}} :
+                                              rs2_data;
+wire [3:0] byte_en = (funct3 == 3'b000) ? (4'b0001 << alu_result[1:0]) :
+                     (funct3 == 3'b001) ? (4'b0011 << alu_result[1:0]) :
+                                          4'b1111; 
 
 wire [31:0] alu_b = is_rtype ? rs2_data : (is_store ? imm_s_ext : imm_i_ext);
 wire [31:0] wb_data = (is_load == 1'b1) ? load_value : alu_result;
@@ -54,9 +60,16 @@ always @ (posedge clk)
         pc <= pc + 32'd4;
 
 always @ (posedge clk)
-    if (is_store)
-        dmem[alu_result[9:2]] <= rs2_data;
-
+    if (is_store) begin
+        if (byte_en[0])
+            dmem[alu_result[9:2]][7:0] <= store_data[7:0];
+        if (byte_en[1]) 
+            dmem[alu_result[9:2]][15:8] <= store_data[15:8];
+        if (byte_en[2])
+            dmem[alu_result[9:2]][23:16] <= store_data[23:16];
+        if (byte_en[3])
+            dmem[alu_result[9:2]][31:24] <= store_data[31:24];
+    end
 
 
 

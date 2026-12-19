@@ -96,6 +96,18 @@ module core_tb;
         check_reg(5'd13, 32'hCAFEF00D);   // lw still works
         check_reg(5'd14, 32'hFFFFFFF8);   // lb of a byte written by sw
 
+        // third part: byte and halfword stores
+        repeat (6) begin
+            $display("pc=%h  instr=%h", dut.pc, dut.instr);
+            @(negedge clk);
+        end
+
+        check_mem(8'd1,  32'hCF3456CF);   // sb to byte 0 and byte 3, middle bytes untouched
+        check_mem(8'd2,  32'h1234F00D);   // sh to upper half, lower half untouched
+        check_mem(8'd0,  32'h00001234);   // sh to lower half, upper half untouched
+        check_mem(8'd3,  32'h0000FD0D);   // sb to byte 1, other bytes untouched
+        check_reg(5'd15, 32'hCF3456CF);   // lw reads the combined word back
+
         if (errors == 0)
             $display("ALL TESTS PASSED");
         else
