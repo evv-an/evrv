@@ -109,13 +109,13 @@ module core_tb;
         check_mem(8'd3,  32'h0000FD0D);   // sb to byte 1, other bytes untouched
         check_reg(5'd15, 32'hCF3456CF);   // lw reads the combined word back
 
-        // fourth part: branches. Run until the program reaches its final self-loop.
+        // fourth part: branches, lui, auipc, jal and jalr. Run until the program reaches its final self-loop.
         cycles = 0;
-        while (dut.pc != 32'h0000016C && cycles < 200) begin
+        while (dut.pc != 32'h000001FC && cycles < 200) begin
             @(negedge clk);
             cycles = cycles + 1;
         end
-        if (dut.pc != 32'h0000016C) begin
+        if (dut.pc != 32'h000001FC) begin
             $display("FAIL  branch program never reached the end (pc=%h)", dut.pc);
             errors = errors + 1;
         end
@@ -124,6 +124,22 @@ module core_tb;
         check_reg(5'd11, 32'h0000003F);   // every not-taken branch fell through
         check_reg(5'd12, 32'h00000000);   // loop counter reached 0
         check_reg(5'd13, 32'h00000003);   // backward branch looped 3 times
+        check_reg(5'd14, 32'hABCDE000);   // lui
+        check_reg(5'd15, 32'h00001000);   // lui
+        check_reg(5'd16, 32'h00000174);   // auipc 0 gives its own pc
+        check_reg(5'd17, 32'h00001178);   // auipc
+        check_reg(5'd18, 32'hFFFFF17C);   // auipc, negative upper immediate
+        check_reg(5'd19, 32'h12345678);   // lui + addi
+        check_reg(5'd20, 32'h00000194);   // jal link = pc + 4
+        check_reg(5'd21, 32'h00000000);   // no skipped instruction ran
+        check_reg(5'd22, 32'h00000002);   // func called twice
+        check_reg(5'd1,  32'h000001A0);   // link from the second call
+        check_reg(5'd23, 32'h00000001);   // backward jal target ran once
+        check_reg(5'd24, 32'h000001C4);   // backward jal link
+        check_reg(5'd26, 32'h000001CC);   // jalr link
+        check_reg(5'd27, 32'h000001D4);   // jalr cleared bit 0 of the target
+        check_reg(5'd29, 32'h000001E4);   // jalr with negative offset
+        check_reg(5'd30, 32'h000001F8);   // jalr with rd == rs1 used the old rs1
 
         if (errors == 0)
             $display("ALL TESTS PASSED");
