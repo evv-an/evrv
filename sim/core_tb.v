@@ -7,6 +7,7 @@ module core_tb;
     core dut(clk, rst);
 
     integer errors = 0;
+    integer cycles;
 
     task check_reg(input [4:0] r, input [31:0] expected);
     begin
@@ -107,6 +108,22 @@ module core_tb;
         check_mem(8'd0,  32'h00001234);   // sh to lower half, upper half untouched
         check_mem(8'd3,  32'h0000FD0D);   // sb to byte 1, other bytes untouched
         check_reg(5'd15, 32'hCF3456CF);   // lw reads the combined word back
+
+        // fourth part: branches. Run until the program reaches its final self-loop.
+        cycles = 0;
+        while (dut.pc != 32'h0000016C && cycles < 200) begin
+            @(negedge clk);
+            cycles = cycles + 1;
+        end
+        if (dut.pc != 32'h0000016C) begin
+            $display("FAIL  branch program never reached the end (pc=%h)", dut.pc);
+            errors = errors + 1;
+        end
+
+        check_reg(5'd10, 32'h00000000);   // no instruction after a taken branch ran
+        check_reg(5'd11, 32'h0000003F);   // every not-taken branch fell through
+        check_reg(5'd12, 32'h00000000);   // loop counter reached 0
+        check_reg(5'd13, 32'h00000003);   // backward branch looped 3 times
 
         if (errors == 0)
             $display("ALL TESTS PASSED");

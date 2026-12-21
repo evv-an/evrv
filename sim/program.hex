@@ -53,3 +53,40 @@ fe7d2e23  // sw    x7, -4(x26)    dmem word 0 = 0xF8 (negative offset)
 00801023  // sh    x8, 0(x0)      dmem word 0 lower half = 0x1234
 010006a3  // sb    x16, 13(x0)    dmem word 3 byte 1 = 0xFD
 00402783  // lw    x15, 4(x0)     x15 = 0xCF3456CF (read back)
+00500093  // addi  x1, x0, 5      x1 = 5
+ffd00113  // addi  x2, x0, -3     x2 = -3 (0xFFFFFFFD)
+00500193  // addi  x3, x0, 5      x3 = 5
+00000513  // addi  x10, x0, 0     x10 = wrong-path marker bits (should stay 0)
+00000593  // addi  x11, x0, 0     x11 = not-taken marker bits
+00308463  // beq   x1, x3, +8     5 == 5: taken
+00156513  // ori   x10, x10, 0x1  skipped if beq works
+00209463  // bne   x1, x2, +8     5 != -3: taken
+00256513  // ori   x10, x10, 0x2  skipped if bne works
+00114463  // blt   x2, x1, +8     -3 < 5: taken
+00456513  // ori   x10, x10, 0x4  skipped if blt works
+0020d463  // bge   x1, x2, +8     5 >= -3: taken
+00856513  // ori   x10, x10, 0x8  skipped if bge works
+0020e463  // bltu  x1, x2, +8     5 < 0xFFFFFFFD unsigned: taken
+01056513  // ori  x10, x10, 0x10 skipped if bltu works
+00117463  // bgeu  x2, x1, +8     0xFFFFFFFD >= 5 unsigned: taken
+02056513  // ori  x10, x10, 0x20 skipped if bgeu works
+0030d463  // bge   x1, x3, +8     5 >= 5 (equal): taken
+04056513  // ori  x10, x10, 0x40 skipped if bge handles equal
+00208463  // beq   x1, x2, +8     5 == -3: not taken
+0015e593  // ori   x11, x11, 0x1  runs if beq falls through
+00309463  // bne   x1, x3, +8     5 != 5: not taken
+0025e593  // ori   x11, x11, 0x2  runs if bne falls through
+0020c463  // blt   x1, x2, +8     5 < -3: not taken
+0045e593  // ori   x11, x11, 0x4  runs if blt falls through
+00115463  // bge   x2, x1, +8     -3 >= 5: not taken
+0085e593  // ori   x11, x11, 0x8  runs if bge falls through
+00116463  // bltu  x2, x1, +8     0xFFFFFFFD < 5 unsigned: not taken
+0105e593  // ori  x11, x11, 0x10 runs if bltu falls through
+0020f463  // bgeu  x1, x2, +8     5 >= 0xFFFFFFFD unsigned: not taken
+0205e593  // ori  x11, x11, 0x20 runs if bgeu falls through
+00300613  // addi  x12, x0, 3     loop counter
+00000693  // addi  x13, x0, 0     loop iterations
+00168693  // addi  x13, x13, 1    loop: count an iteration
+fff60613  // addi  x12, x12, -1   decrement the counter
+fe061ce3  // bne   x12, x0, -8    back to loop while x12 != 0 (backward branch)
+00000063  // beq   x0, x0, 0      done: branch to itself forever

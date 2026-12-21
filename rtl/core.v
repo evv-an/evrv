@@ -13,6 +13,8 @@ wire [11:0] imm_i = instr[31:20];
 wire [31:0] imm_i_ext = {{20{imm_i[11]}}, imm_i};
 wire [11:0] imm_s = {instr[31:25], instr[11:7]};
 wire [31:0] imm_s_ext = {{20{imm_s[11]}}, imm_s};
+wire [12:0] imm_b = {instr[31], instr[7], instr[30:25], instr[11:8], 1'b0};
+wire [31:0] imm_b_ext = {{19{imm_b[12]}}, imm_b};
 wire [4:0] rs1 = instr[19:15];
 wire [4:0] rs2 = instr[24:20];
 wire [2:0] funct3 = instr[14:12];
@@ -28,6 +30,18 @@ wire is_store = (opcode == 7'b0100011) ? 1'b1 : 1'b0;
 wire is_itype = (opcode == 7'b0010011) ? 1'b1 : 1'b0;
 wire is_rtype = (opcode == 7'b0110011) ? 1'b1 : 1'b0;
 wire reg_write = (is_load || is_rtype || is_itype) ? 1'b1 : 1'b0;
+wire is_branch = (opcode == 7'b1100011) ? 1'b1 : 1'b0;
+wire br_eq = (rs1_data == rs2_data);
+wire br_lt = (rs1_data[31] != rs2_data[31]) ? rs1_data[31] : (rs1_data < rs2_data);
+wire br_ltu = (rs1_data < rs2_data);
+wire take_branch = is_branch && ((funct3 == 3'b000) ? br_eq :
+                                 (funct3 == 3'b001) ? !br_eq :
+                                 (funct3 == 3'b100) ? br_lt :
+                                 (funct3 == 3'b101) ? !br_lt :
+                                 (funct3 == 3'b110) ? br_ltu :
+                                 (funct3 == 3'b111) ? !br_ltu :
+                                                      1'b0);
+wire [31:0] pc_next = take_branch ? (pc + imm_b_ext) : (pc + 32'd4);
 
 wire [7:0] load_byte = (alu_result[1:0] == 2'b00) ? load_data[7:0] :
                        (alu_result[1:0] == 2'b01) ? load_data[15:8] :
@@ -57,7 +71,7 @@ always @ (posedge clk)
     if (rst)
         pc <= 32'd0;
     else
-        pc <= pc + 32'd4;
+        pc <= pc_next;
 
 always @ (posedge clk)
     if (is_store) begin
