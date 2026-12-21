@@ -1,128 +1,128 @@
-00500093  // addi  x1, x0, 5      x1 = 5
-00308113  // addi  x2, x1, 3      x2 = 8
-fff10193  // addi  x3, x2, -1     x3 = 7
-00a1a213  // slti  x4, x3, 10     x4 = 1
-fff1a293  // slti  x5, x3, -1     x5 = 0
-fff1b313  // sltiu x6, x3, -1     x6 = 1
-0ff1c393  // xori  x7, x3, 255    x7 = 0xF8
-0301e413  // ori   x8, x3, 0x30   x8 = 0x37
-0031f493  // andi  x9, x3, 3      x9 = 3
-00409513  // slli  x10, x1, 4     x10 = 0x50
-ff000593  // addi  x11, x0, -16   x11 = 0xFFFFFFF0
-0045d613  // srli  x12, x11, 4    x12 = 0x0FFFFFFF
-4025d693  // srai  x13, x11, 2    x13 = 0xFFFFFFFC
-fff0c713  // xori  x14, x1, -1    x14 = 0xFFFFFFFA
-002087b3  // add   x15, x1, x2    x15 = 13
-40208833  // sub   x16, x1, x2    x16 = -3
-009098b3  // sll   x17, x1, x9    x17 = 0x28
-0015a933  // slt   x18, x11, x1   x18 = 1
-0015b9b3  // sltu  x19, x11, x1   x19 = 0
-0083ca33  // xor   x20, x7, x8    x20 = 0xCF
-0095dab3  // srl   x21, x11, x9   x21 = 0x1FFFFFFE
-4095db33  // sra   x22, x11, x9   x22 = 0xFFFFFFFE
-0083ebb3  // or    x23, x7, x8    x23 = 0xFF
-0083fc33  // and   x24, x7, x8    x24 = 0x30
-00208033  // add   x0, x1, x2     x0 stays 0
-00100cb3  // add   x25, x0, x1    x25 = 5
-00400d13  // addi  x26, x0, 4     x26 = 4 (base address)
-00002d83  // lw    x27, 0(x0)     x27 = dmem word 0
-00402e03  // lw    x28, 4(x0)     x28 = dmem word 1
-004d2e83  // lw    x29, 4(x26)    x29 = dmem word 2
-ffcd2f03  // lw    x30, -4(x26)   x30 = dmem word 0 (negative offset)
-00f02623  // sw    x15, 12(x0)    dmem word 3 = 13
-010d2823  // sw    x16, 16(x26)   dmem word 5 = -3 (base + offset)
-fe7d2e23  // sw    x7, -4(x26)    dmem word 0 = 0xF8 (negative offset)
-00c02f83  // lw    x31, 12(x0)    x31 = 13 (read back the store)
-00400083  // lb    x1, 4(x0)      x1 = 0x00000078
-00700103  // lb    x2, 7(x0)      x2 = 0x00000012
-00900183  // lb    x3, 9(x0)      x3 = 0xFFFFFFF0 (negative byte)
-00904203  // lbu   x4, 9(x0)      x4 = 0x000000F0
-00b00283  // lb    x5, 11(x0)     x5 = 0xFFFFFFCA
-00a04303  // lbu   x6, 10(x0)     x6 = 0x000000FE
-00401383  // lh    x7, 4(x0)      x7 = 0x00005678
-00601403  // lh    x8, 6(x0)      x8 = 0x00001234
-00a01483  // lh    x9, 10(x0)     x9 = 0xFFFFCAFE (negative half)
-00a05503  // lhu   x10, 10(x0)    x10 = 0x0000CAFE
-00805583  // lhu   x11, 8(x0)     x11 = 0x0000F00D
-00801603  // lh    x12, 8(x0)     x12 = 0xFFFFF00D
-00802683  // lw    x13, 8(x0)     x13 = 0xCAFEF00D
-00000703  // lb    x14, 0(x0)     x14 = 0xFFFFFFF8 (byte written by the earlier sw)
-01400223  // sb    x20, 4(x0)     dmem word 1 byte 0 = 0xCF
-014003a3  // sb    x20, 7(x0)     dmem word 1 byte 3 = 0xCF
-00801523  // sh    x8, 10(x0)     dmem word 2 upper half = 0x1234
-00801023  // sh    x8, 0(x0)      dmem word 0 lower half = 0x1234
-010006a3  // sb    x16, 13(x0)    dmem word 3 byte 1 = 0xFD
-00402783  // lw    x15, 4(x0)     x15 = 0xCF3456CF (read back)
-00500093  // addi  x1, x0, 5      x1 = 5
-ffd00113  // addi  x2, x0, -3     x2 = -3 (0xFFFFFFFD)
-00500193  // addi  x3, x0, 5      x3 = 5
-00000513  // addi  x10, x0, 0     x10 = wrong-path marker bits (should stay 0)
-00000593  // addi  x11, x0, 0     x11 = not-taken marker bits
-00308463  // beq   x1, x3, +8     5 == 5: taken
-00156513  // ori   x10, x10, 0x1  skipped if beq works
-00209463  // bne   x1, x2, +8     5 != -3: taken
-00256513  // ori   x10, x10, 0x2  skipped if bne works
-00114463  // blt   x2, x1, +8     -3 < 5: taken
-00456513  // ori   x10, x10, 0x4  skipped if blt works
-0020d463  // bge   x1, x2, +8     5 >= -3: taken
-00856513  // ori   x10, x10, 0x8  skipped if bge works
-0020e463  // bltu  x1, x2, +8     5 < 0xFFFFFFFD unsigned: taken
-01056513  // ori  x10, x10, 0x10 skipped if bltu works
-00117463  // bgeu  x2, x1, +8     0xFFFFFFFD >= 5 unsigned: taken
-02056513  // ori  x10, x10, 0x20 skipped if bgeu works
-0030d463  // bge   x1, x3, +8     5 >= 5 (equal): taken
-04056513  // ori  x10, x10, 0x40 skipped if bge handles equal
-00208463  // beq   x1, x2, +8     5 == -3: not taken
-0015e593  // ori   x11, x11, 0x1  runs if beq falls through
-00309463  // bne   x1, x3, +8     5 != 5: not taken
-0025e593  // ori   x11, x11, 0x2  runs if bne falls through
-0020c463  // blt   x1, x2, +8     5 < -3: not taken
-0045e593  // ori   x11, x11, 0x4  runs if blt falls through
-00115463  // bge   x2, x1, +8     -3 >= 5: not taken
-0085e593  // ori   x11, x11, 0x8  runs if bge falls through
-00116463  // bltu  x2, x1, +8     0xFFFFFFFD < 5 unsigned: not taken
-0105e593  // ori  x11, x11, 0x10 runs if bltu falls through
-0020f463  // bgeu  x1, x2, +8     5 >= 0xFFFFFFFD unsigned: not taken
-0205e593  // ori  x11, x11, 0x20 runs if bgeu falls through
-00300613  // addi  x12, x0, 3     loop counter
-00000693  // addi  x13, x0, 0     loop iterations
-00168693  // addi  x13, x13, 1    loop: count an iteration
-fff60613  // addi  x12, x12, -1   decrement the counter
-fe061ce3  // bne   x12, x0, -8    back to loop while x12 != 0 (backward branch)
-abcde737  // lui   x14, 0xABCDE   x14 = 0xABCDE000
-000017b7  // lui   x15, 0x1       x15 = 0x00001000
-00000817  // auipc x16, 0x0       x16 = this instruction's pc (0x174)
-00001897  // auipc x17, 0x1       x17 = pc + 0x1000 = 0x1178
-fffff917  // auipc x18, 0xFFFFF   x18 = pc - 0x1000 = 0xFFFFF17C
-123459b7  // lui   x19, 0x12345   x19 = 0x12345000
-67898993  // addi  x19, x19, 0x678  x19 = 0x12345678 (lui + addi builds a 32-bit constant)
-00000a93  // addi  x21, x0, 0     x21 = wrong-path marker bits (should stay 0)
-00000b13  // addi  x22, x0, 0     x22 = number of calls to func
-00800a6f  // jal   x20, +8        forward jump, x20 = 0x194
-001aea93  // ori   x21, x21, 0x1  skipped if jal jumps
-00c000ef  // jal   x1, func       call, x1 = 0x19c
-008000ef  // jal   x1, func       call again, x1 = 0x1a0
-0100006f  // jal   x0, +16        jump over func (link discarded)
-001b0b13  // addi  x22, x22, 1    func: count a call
-00008067  // jalr  x0, 0(x1)      return
-002aea93  // ori   x21, x21, 0x2  runs only if jalr falls through
-00000b93  // addi  x23, x0, 0     x23 = times the backward-jump target ran
-00c0006f  // jal   x0, +12        forward to the backward jal
-001b8b93  // addi  x23, x23, 1    back: reached by the backward jal
-0080006f  // jal   x0, +8         continue after the backward jal
-ff9ffc6f  // jal   x24, -8        backward jump, x24 = 0x1c4
-00000c97  // auipc x25, 0x0       x25 = 0x1c4
-011c8d67  // jalr  x26, 17(x25)   0x1c4 + 17 = 0x1d5, bit 0 cleared -> 0x1d4, x26 = 0x1cc
-004aea93  // ori   x21, x21, 0x4  skipped
-008aea93  // ori   x21, x21, 0x8  skipped
-00000d97  // auipc x27, 0x0       x27 = landing pc, 0x1d4 (0x1d5 if bit 0 was not cleared)
-00000e17  // auipc x28, 0x0       x28 = 0x1d8
-018e0e13  // addi  x28, x28, 24   x28 = 0x1f0
-ffce0ee7  // jalr  x29, -4(x28)   negative offset, target 0x1ec, x29 = 0x1e4
-010aea93  // ori   x21, x21, 0x10 skipped
-020aea93  // ori   x21, x21, 0x20 skipped
-00000f17  // auipc x30, 0x0       x30 = 0x1ec
-010f0f13  // addi  x30, x30, 16   x30 = 0x1fc
-000f0f67  // jalr  x30, 0(x30)    rd == rs1: jumps to the old x30 (0x1fc), then x30 = 0x1f8
-040aea93  // ori   x21, x21, 0x40 skipped
-00000063  // beq   x0, x0, 0      done: branch to itself forever
+00500093  // addi  x1, x0, 5            x1 = 5
+00308113  // addi  x2, x1, 3            x2 = 8
+fff10193  // addi  x3, x2, -1           x3 = 7
+00a1a213  // slti  x4, x3, 10           x4 = 1
+fff1a293  // slti  x5, x3, -1           x5 = 0
+fff1b313  // sltiu x6, x3, -1           x6 = 1
+0ff1c393  // xori  x7, x3, 255          x7 = 0xF8
+0301e413  // ori   x8, x3, 0x30         x8 = 0x37
+0031f493  // andi  x9, x3, 3            x9 = 3
+00409513  // slli  x10, x1, 4           x10 = 0x50
+ff000593  // addi  x11, x0, -16         x11 = 0xFFFFFFF0
+0045d613  // srli  x12, x11, 4          x12 = 0x0FFFFFFF
+4025d693  // srai  x13, x11, 2          x13 = 0xFFFFFFFC
+fff0c713  // xori  x14, x1, -1          x14 = 0xFFFFFFFA
+002087b3  // add   x15, x1, x2          x15 = 13
+40208833  // sub   x16, x1, x2          x16 = -3
+009098b3  // sll   x17, x1, x9          x17 = 0x28
+0015a933  // slt   x18, x11, x1         x18 = 1
+0015b9b3  // sltu  x19, x11, x1         x19 = 0
+0083ca33  // xor   x20, x7, x8          x20 = 0xCF
+0095dab3  // srl   x21, x11, x9         x21 = 0x1FFFFFFE
+4095db33  // sra   x22, x11, x9         x22 = 0xFFFFFFFE
+0083ebb3  // or    x23, x7, x8          x23 = 0xFF
+0083fc33  // and   x24, x7, x8          x24 = 0x30
+00208033  // add   x0, x1, x2           x0 stays 0
+00100cb3  // add   x25, x0, x1          x25 = 5
+40400d13  // addi  x26, x0, 0x404       x26 = 0x404 (base address)
+40002d83  // lw    x27, 0x400(x0)       x27 = data word 0
+40402e03  // lw    x28, 0x404(x0)       x28 = data word 1
+004d2e83  // lw    x29, 4(x26)          x29 = data word 2
+ffcd2f03  // lw    x30, -4(x26)         x30 = data word 0 (negative offset)
+40f02623  // sw    x15, 0x40c(x0)       data word 3 = 13
+010d2823  // sw    x16, 16(x26)         data word 5 = -3 (base + offset)
+fe7d2e23  // sw    x7, -4(x26)          data word 0 = 0xF8 (negative offset)
+40c02f83  // lw    x31, 0x40c(x0)       x31 = 13 (read back the store)
+40400083  // lb    x1, 0x404(x0)        x1 = 0x00000078
+40700103  // lb    x2, 0x407(x0)        x2 = 0x00000012
+40900183  // lb    x3, 0x409(x0)        x3 = 0xFFFFFFF0 (negative byte)
+40904203  // lbu   x4, 0x409(x0)        x4 = 0x000000F0
+40b00283  // lb    x5, 0x40b(x0)        x5 = 0xFFFFFFCA
+40a04303  // lbu   x6, 0x40a(x0)        x6 = 0x000000FE
+40401383  // lh    x7, 0x404(x0)        x7 = 0x00005678
+40601403  // lh    x8, 0x406(x0)        x8 = 0x00001234
+40a01483  // lh    x9, 0x40a(x0)        x9 = 0xFFFFCAFE (negative half)
+40a05503  // lhu   x10, 0x40a(x0)       x10 = 0x0000CAFE
+40805583  // lhu   x11, 0x408(x0)       x11 = 0x0000F00D
+40801603  // lh    x12, 0x408(x0)       x12 = 0xFFFFF00D
+40802683  // lw    x13, 0x408(x0)       x13 = 0xCAFEF00D
+40000703  // lb    x14, 0x400(x0)       x14 = 0xFFFFFFF8 (byte written by the earlier sw)
+41400223  // sb    x20, 0x404(x0)       data word 1 byte 0 = 0xCF
+414003a3  // sb    x20, 0x407(x0)       data word 1 byte 3 = 0xCF
+40801523  // sh    x8, 0x40a(x0)        data word 2 upper half = 0x1234
+40801023  // sh    x8, 0x400(x0)        data word 0 lower half = 0x1234
+410006a3  // sb    x16, 0x40d(x0)       data word 3 byte 1 = 0xFD
+40402783  // lw    x15, 0x404(x0)       x15 = 0xCF3456CF (read back)
+00500093  // addi  x1, x0, 5            x1 = 5
+ffd00113  // addi  x2, x0, -3           x2 = -3 (0xFFFFFFFD)
+00500193  // addi  x3, x0, 5            x3 = 5
+00000513  // addi  x10, x0, 0           x10 = wrong-path marker bits (should stay 0)
+00000593  // addi  x11, x0, 0           x11 = not-taken marker bits
+00308463  // beq   x1, x3, +8           5 == 5: taken
+00156513  // ori   x10, x10, 0x1        skipped if beq works
+00209463  // bne   x1, x2, +8           5 != -3: taken
+00256513  // ori   x10, x10, 0x2        skipped if bne works
+00114463  // blt   x2, x1, +8           -3 < 5: taken
+00456513  // ori   x10, x10, 0x4        skipped if blt works
+0020d463  // bge   x1, x2, +8           5 >= -3: taken
+00856513  // ori   x10, x10, 0x8        skipped if bge works
+0020e463  // bltu  x1, x2, +8           5 < 0xFFFFFFFD unsigned: taken
+01056513  // ori   x10, x10, 0x10       skipped if bltu works
+00117463  // bgeu  x2, x1, +8           0xFFFFFFFD >= 5 unsigned: taken
+02056513  // ori   x10, x10, 0x20       skipped if bgeu works
+0030d463  // bge   x1, x3, +8           5 >= 5 (equal): taken
+04056513  // ori   x10, x10, 0x40       skipped if bge handles equal
+00208463  // beq   x1, x2, +8           5 == -3: not taken
+0015e593  // ori   x11, x11, 0x1        runs if beq falls through
+00309463  // bne   x1, x3, +8           5 != 5: not taken
+0025e593  // ori   x11, x11, 0x2        runs if bne falls through
+0020c463  // blt   x1, x2, +8           5 < -3: not taken
+0045e593  // ori   x11, x11, 0x4        runs if blt falls through
+00115463  // bge   x2, x1, +8           -3 >= 5: not taken
+0085e593  // ori   x11, x11, 0x8        runs if bge falls through
+00116463  // bltu  x2, x1, +8           0xFFFFFFFD < 5 unsigned: not taken
+0105e593  // ori   x11, x11, 0x10       runs if bltu falls through
+0020f463  // bgeu  x1, x2, +8           5 >= 0xFFFFFFFD unsigned: not taken
+0205e593  // ori   x11, x11, 0x20       runs if bgeu falls through
+00300613  // addi  x12, x0, 3           loop counter
+00000693  // addi  x13, x0, 0           loop iterations
+00168693  // addi  x13, x13, 1          loop: count an iteration
+fff60613  // addi  x12, x12, -1         decrement the counter
+fe061ce3  // bne   x12, x0, -8          back to loop while x12 != 0 (backward branch)
+abcde737  // lui   x14, 0xABCDE         x14 = 0xABCDE000
+000017b7  // lui   x15, 0x1             x15 = 0x00001000
+00000817  // auipc x16, 0x0             x16 = this instruction's pc (0x174)
+00001897  // auipc x17, 0x1             x17 = pc + 0x1000 = 0x1178
+fffff917  // auipc x18, 0xFFFFF         x18 = pc - 0x1000 = 0xFFFFF17C
+123459b7  // lui   x19, 0x12345         x19 = 0x12345000
+67898993  // addi  x19, x19, 0x678      x19 = 0x12345678 (lui + addi builds a 32-bit constant)
+00000a93  // addi  x21, x0, 0           x21 = wrong-path marker bits (should stay 0)
+00000b13  // addi  x22, x0, 0           x22 = number of calls to func
+00800a6f  // jal   x20, +8              forward jump, x20 = 0x194
+001aea93  // ori   x21, x21, 0x1        skipped if jal jumps
+00c000ef  // jal   x1, func             call, x1 = 0x19c
+008000ef  // jal   x1, func             call again, x1 = 0x1a0
+0100006f  // jal   x0, +16              jump over func (link discarded)
+001b0b13  // addi  x22, x22, 1          func: count a call
+00008067  // jalr  x0, 0(x1)            return
+002aea93  // ori   x21, x21, 0x2        runs only if jalr falls through
+00000b93  // addi  x23, x0, 0           x23 = times the backward-jump target ran
+00c0006f  // jal   x0, +12              forward to the backward jal
+001b8b93  // addi  x23, x23, 1          back: reached by the backward jal
+0080006f  // jal   x0, +8               continue after the backward jal
+ff9ffc6f  // jal   x24, -8              backward jump, x24 = 0x1c4
+00000c97  // auipc x25, 0x0             x25 = 0x1c4
+011c8d67  // jalr  x26, 17(x25)         0x1c4 + 17 = 0x1d5, bit 0 cleared -> 0x1d4, x26 = 0x1cc
+004aea93  // ori   x21, x21, 0x4        skipped
+008aea93  // ori   x21, x21, 0x8        skipped
+00000d97  // auipc x27, 0x0             x27 = landing pc, 0x1d4 (0x1d5 if bit 0 was not cleared)
+00000e17  // auipc x28, 0x0             x28 = 0x1d8
+018e0e13  // addi  x28, x28, 24         x28 = 0x1f0
+ffce0ee7  // jalr  x29, -4(x28)         negative offset, target 0x1ec, x29 = 0x1e4
+010aea93  // ori                        x21, x21, 0x10 skipped
+020aea93  // ori                        x21, x21, 0x20 skipped
+00000f17  // auipc x30, 0x0             x30 = 0x1ec
+010f0f13  // addi  x30, x30, 16         x30 = 0x1fc
+000f0f67  // jalr  x30, 0(x30)          rd == rs1: jumps to the old x30 (0x1fc), then x30 = 0x1f8
+040aea93  // ori                        x21, x21, 0x40 skipped
+00000063  // beq   x0, x0, 0            done: branch to itself forever

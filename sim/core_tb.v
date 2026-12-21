@@ -4,17 +4,19 @@ module core_tb;
     reg rst = 1;
     always #5 clk = ~clk;
 
-    core dut(clk, rst);
+    soc dut(.clk(clk), .rst(rst));
+
+    localparam DATA_WORD = 256;   // data region starts at byte 0x400
 
     integer errors = 0;
     integer cycles;
 
     task check_reg(input [4:0] r, input [31:0] expected);
     begin
-        if (dut.my_regfile.regs[r] == expected)
-            $display("PASS  x%0d=%h", r, dut.my_regfile.regs[r]);
+        if (dut.mycore.my_regfile.regs[r] == expected)
+            $display("PASS  x%0d=%h", r, dut.mycore.my_regfile.regs[r]);
         else begin
-            $display("FAIL  x%0d=%h  expected=%h", r, dut.my_regfile.regs[r], expected);
+            $display("FAIL  x%0d=%h  expected=%h", r, dut.mycore.my_regfile.regs[r], expected);
             errors = errors + 1;
         end
     end
@@ -22,21 +24,24 @@ module core_tb;
 
     task check_mem(input [7:0] w, input [31:0] expected);
     begin
-        if (dut.dmem[w] == expected)
-            $display("PASS  dmem[%0d]=%h", w, dut.dmem[w]);
+        if (dut.mymemory.mem[DATA_WORD + w] == expected)
+            $display("PASS  data[%0d]=%h", w, dut.mymemory.mem[DATA_WORD + w]);
         else begin
-            $display("FAIL  dmem[%0d]=%h  expected=%h", w, dut.dmem[w], expected);
+            $display("FAIL  data[%0d]=%h  expected=%h", w, dut.mymemory.mem[DATA_WORD + w], expected);
             errors = errors + 1;
         end
     end
     endtask
 
     initial begin
+        $readmemh("sim/program.hex", dut.mymemory.mem);
+        $readmemh("sim/data.hex", dut.mymemory.mem, DATA_WORD);
+
         @(negedge clk);   // hold reset through the first rising edge, so pc starts at 0
         rst = 0;
 
         repeat (35) begin
-            $display("pc=%h  instr=%h", dut.pc, dut.instr);
+            $display("pc=%h  instr=%h", dut.mycore.pc, dut.mycore.instr);
             @(negedge clk);
         end
 
@@ -65,7 +70,7 @@ module core_tb;
         check_reg(5'd23, 32'h000000FF);   // or
         check_reg(5'd24, 32'h00000030);   // and
         check_reg(5'd25, 32'h00000005);   // add reading x0 after a write to x0
-        check_reg(5'd26, 32'h00000004);   // addi
+        check_reg(5'd26, 32'h00000404);   // addi
         check_reg(5'd27, 32'hDEADBEEF);   // lw, address 0
         check_reg(5'd28, 32'h12345678);   // lw, address 4
         check_reg(5'd29, 32'hCAFEF00D);   // lw, base register + offset
@@ -78,7 +83,7 @@ module core_tb;
 
         // second part of the program: byte and halfword loads, reusing x1-x14
         repeat (14) begin
-            $display("pc=%h  instr=%h", dut.pc, dut.instr);
+            $display("pc=%h  instr=%h", dut.mycore.pc, dut.mycore.instr);
             @(negedge clk);
         end
 
@@ -99,7 +104,7 @@ module core_tb;
 
         // third part: byte and halfword stores
         repeat (6) begin
-            $display("pc=%h  instr=%h", dut.pc, dut.instr);
+            $display("pc=%h  instr=%h", dut.mycore.pc, dut.mycore.instr);
             @(negedge clk);
         end
 
@@ -111,12 +116,12 @@ module core_tb;
 
         // fourth part: branches, lui, auipc, jal and jalr. Run until the program reaches its final self-loop.
         cycles = 0;
-        while (dut.pc != 32'h000001FC && cycles < 200) begin
+        while (dut.mycore.pc != 32'h000001FC && cycles < 200) begin
             @(negedge clk);
             cycles = cycles + 1;
         end
-        if (dut.pc != 32'h000001FC) begin
-            $display("FAIL  branch program never reached the end (pc=%h)", dut.pc);
+        if (dut.mycore.pc != 32'h000001FC) begin
+            $display("FAIL  branch program never reached the end (pc=%h)", dut.mycore.pc);
             errors = errors + 1;
         end
 

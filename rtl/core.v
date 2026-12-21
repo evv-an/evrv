@@ -1,15 +1,18 @@
 module core(input clk,
-            input rst
+            input rst,
+            input [31:0] imem_rdata,
+            input [31:0] dmem_rdata,
+            output [31:0] imem_addr,
+            output [31:0] dmem_addr,
+            output [31:0] dmem_wdata,
+            output [3:0] dmem_be,
+            output dmem_we
 );
 
 reg [31:0] pc;
 wire [31:0] pc_plus4 = pc + 32'd4;
-reg [31:0] imem [0:255];
-reg [31:0] dmem [0:255];
 
-initial $readmemh("sim/program.hex", imem);
-initial $readmemh("sim/data.hex", dmem);
-wire [31:0] instr = imem[pc[9:2]];
+wire [31:0] instr = imem_rdata;
 wire [11:0] imm_i = instr[31:20];
 wire [31:0] imm_i_ext = {{20{imm_i[11]}}, imm_i};
 wire [11:0] imm_s = {instr[31:25], instr[11:7]};
@@ -28,7 +31,7 @@ wire [6:0] opcode = instr[6:0];
 wire [31:0] alu_result;
 wire [31:0] rs1_data;
 wire [31:0] rs2_data;
-wire [31:0] load_data = dmem[alu_result[9:2]];
+wire [31:0] load_data = dmem_rdata;
 
 wire is_load = (opcode == 7'b0000011) ? 1'b1 : 1'b0;
 wire is_store = (opcode == 7'b0100011) ? 1'b1 : 1'b0;
@@ -83,6 +86,12 @@ wire [31:0] wb_data = (is_load == 1'b1)  ? load_value   :
 
 wire [3:0] alu_control = (is_load || is_store || is_jalr) ? 4'b0000 : (is_rtype == 1'b1 || funct3 == 3'b101) ? {instr[30], funct3} : {1'b0, funct3};
 
+assign imem_addr = pc;
+assign dmem_addr = alu_result;
+assign dmem_wdata = store_data;
+assign dmem_be = byte_en;
+assign dmem_we = is_store;
+
 regfile my_regfile(clk, reg_write, rs1, rs2, rd, wb_data, rs1_data, rs2_data);
 alu my_alu(rs1_data, alu_b, alu_control, alu_result);
 
@@ -91,18 +100,6 @@ always @ (posedge clk)
         pc <= 32'd0;
     else
         pc <= pc_next;
-
-always @ (posedge clk)
-    if (is_store) begin
-        if (byte_en[0])
-            dmem[alu_result[9:2]][7:0] <= store_data[7:0];
-        if (byte_en[1]) 
-            dmem[alu_result[9:2]][15:8] <= store_data[15:8];
-        if (byte_en[2])
-            dmem[alu_result[9:2]][23:16] <= store_data[23:16];
-        if (byte_en[3])
-            dmem[alu_result[9:2]][31:24] <= store_data[31:24];
-    end
 
 
 
