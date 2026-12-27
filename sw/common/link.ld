@@ -12,4 +12,5 @@ SECTIONS
     __bss_end = .;
 
     __stack_top = 0x4000;
+    ASSERT(__bss_end < __stack_top, "program does not fit in memory")
 }
