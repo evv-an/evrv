@@ -14,9 +14,12 @@ core mycore(.clk(clk), .rst(rst),
             .dmem_wdata(dmem_wdata), .dmem_be(dmem_be),
             .dmem_we(dmem_we));
 
+wire console_we = (dmem_we && dmem_addr == 32'h10000000) ? 1'b1 : 1'b0;
+wire ram_we = (dmem_we && console_we == 1'b0) ? 1'b1 : 1'b0;
+
 memory mymemory(.clk(clk), .imem_addr(imem_addr), 
                 .imem_rdata(imem_rdata), .dmem_addr(dmem_addr), 
                 .dmem_rdata(dmem_rdata), .dmem_wdata(dmem_wdata),
-                .dmem_be(dmem_be), .dmem_we(dmem_we));
+                .dmem_be(dmem_be), .dmem_we(ram_we));
                 
 endmodule

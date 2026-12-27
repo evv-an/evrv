@@ -4,7 +4,10 @@ module c_program_tb;
     reg rst = 1;
     always #5 clk = ~clk;
 
-    soc dut(.clk(clk), .rst(rst));
+    soc mysoc(.clk(clk), .rst(rst));
+    always @ (posedge clk)
+        if (mysoc.console_we)
+            $write("%c", mysoc.dmem_wdata[7:0]);
 
     localparam ECALL      = 32'h00000073;
     localparam MAX_CYCLES = 100000;
@@ -17,21 +20,21 @@ module c_program_tb;
             $display("ERROR  no +HEX=<file> given");
             $finish;
         end
-        $readmemh(hexfile, dut.mymemory.mem);
+        $readmemh(hexfile, mysoc.mymemory.mem);
 
         @(negedge clk);   // hold reset through the first rising edge
         rst = 0;
 
         cycles = 0;
-        while (dut.mycore.instr !== ECALL && cycles < MAX_CYCLES) begin
+        while (mysoc.mycore.instr !== ECALL && cycles < MAX_CYCLES) begin
             @(negedge clk);
             cycles = cycles + 1;
         end
 
-        if (dut.mycore.instr !== ECALL)
-            $display("TIMEOUT  pc=%h", dut.mycore.pc);
+        if (mysoc.mycore.instr !== ECALL)
+            $display("TIMEOUT  pc=%h", mysoc.mycore.pc);
         else
-            $display("main returned %0d (%0d cycles)", dut.mycore.my_regfile.regs[10], cycles);
+            $display("main returned %0d (%0d cycles)", mysoc.mycore.my_regfile.regs[10], cycles);
 
         $finish;
     end
