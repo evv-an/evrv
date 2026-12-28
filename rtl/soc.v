@@ -1,4 +1,4 @@
-module soc(input clk, input rst);
+module soc(input clk, input rst, output reg [9:0]LEDR);
 
 wire [31:0] imem_addr;
 wire [31:0] imem_rdata;
@@ -15,7 +15,15 @@ core mycore(.clk(clk), .rst(rst),
             .dmem_we(dmem_we));
 
 wire console_we = (dmem_we && dmem_addr == 32'h10000000) ? 1'b1 : 1'b0;
-wire ram_we = (dmem_we && console_we == 1'b0) ? 1'b1 : 1'b0;
+wire led_we = (dmem_we && dmem_addr == 32'h20000000) ? 1'b1 : 1'b0;
+wire ram_we = (dmem_we && (console_we == 1'b0) && (led_we == 1'b0)) ? 1'b1 : 1'b0;
+
+always @ (posedge clk)
+    if (rst)
+        LEDR <= 1'b0;
+    else if (led_we == 1'b1)
+        LEDR <= dmem_wdata[9:0];
+
 
 memory mymemory(.clk(clk), .imem_addr(imem_addr), 
                 .imem_rdata(imem_rdata), .dmem_addr(dmem_addr), 

@@ -35,7 +35,7 @@ module c_program_tb;
             $display("TIMEOUT  pc=%h", mysoc.mycore.pc);
         else
             $display("main returned %0d (%0d cycles)", mysoc.mycore.my_regfile.regs[10], cycles);
-
+        $display("%b", mysoc.LEDR);
         $finish;
     end
 
