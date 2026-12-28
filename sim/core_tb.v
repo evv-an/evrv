@@ -33,6 +33,16 @@ module core_tb;
     end
     endtask
 
+    // run one instruction to completion (loads stall for a cycle)
+    task step;
+    begin
+        $display("pc=%h  instr=%h", dut.mycore.pc, dut.mycore.instr);
+        while (dut.mycore.stall)
+            @(negedge clk);
+        @(negedge clk);
+    end
+    endtask
+
     initial begin
         $readmemh("sim/program.hex", dut.mymemory.mem);
         $readmemh("sim/data.hex", dut.mymemory.mem, DATA_WORD);
@@ -40,10 +50,7 @@ module core_tb;
         @(negedge clk);   // hold reset through the first rising edge, so pc starts at 0
         rst = 0;
 
-        repeat (35) begin
-            $display("pc=%h  instr=%h", dut.mycore.pc, dut.mycore.instr);
-            @(negedge clk);
-        end
+        repeat (35) step;
 
         check_reg(5'd1,  32'h00000005);   // addi
         check_reg(5'd2,  32'h00000008);   // addi
@@ -82,10 +89,7 @@ module core_tb;
 
 
         // second part of the program: byte and halfword loads, reusing x1-x14
-        repeat (14) begin
-            $display("pc=%h  instr=%h", dut.mycore.pc, dut.mycore.instr);
-            @(negedge clk);
-        end
+        repeat (14) step;
 
         check_reg(5'd1,  32'h00000078);   // lb
         check_reg(5'd2,  32'h00000012);   // lb, top byte of the word
@@ -103,10 +107,7 @@ module core_tb;
         check_reg(5'd14, 32'hFFFFFFF8);   // lb of a byte written by sw
 
         // third part: byte and halfword stores
-        repeat (6) begin
-            $display("pc=%h  instr=%h", dut.mycore.pc, dut.mycore.instr);
-            @(negedge clk);
-        end
+        repeat (6) step;
 
         check_mem(8'd1,  32'hCF3456CF);   // sb to byte 0 and byte 3, middle bytes untouched
         check_mem(8'd2,  32'h1234F00D);   // sh to upper half, lower half untouched

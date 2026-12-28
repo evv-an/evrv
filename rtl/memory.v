@@ -4,13 +4,16 @@ module memory(input clk,
               input [31:0] dmem_wdata, 
               input [3:0] dmem_be, 
               input dmem_we, 
-              output [31:0] imem_rdata, 
-              output [31:0] dmem_rdata
+              output reg [31:0] imem_rdata, 
+              output reg [31:0] dmem_rdata
 );
 
 reg [31:0] mem [0:4095];
-assign imem_rdata = mem[imem_addr[13:2]];
-assign dmem_rdata = mem[dmem_addr[13:2]];
+
+always @ (posedge clk) begin
+    imem_rdata <= mem[imem_addr[13:2]];
+    dmem_rdata <= mem[dmem_addr[13:2]]; end
+    
 
 always @ (posedge clk)
     if (dmem_we) begin
