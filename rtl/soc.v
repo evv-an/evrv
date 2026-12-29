@@ -1,4 +1,4 @@
-module soc #(parameter HEX = "") (input clk, input rst, output reg [9:0]LEDR);
+module soc #(parameter HEX = "") (input clk, input rst, output reg [9:0]LEDR, output reg [23:0]hex_value);
 
 wire [31:0] imem_addr;
 wire [31:0] imem_rdata;
@@ -16,13 +16,20 @@ core mycore(.clk(clk), .rst(rst),
 
 wire console_we = (dmem_we && dmem_addr == 32'h10000000) ? 1'b1 : 1'b0;
 wire led_we = (dmem_we && dmem_addr == 32'h20000000) ? 1'b1 : 1'b0;
-wire ram_we = (dmem_we && (console_we == 1'b0) && (led_we == 1'b0)) ? 1'b1 : 1'b0;
+wire hex_we = (dmem_we && dmem_addr == 32'h20000004) ? 1'b1 : 1'b0;
+wire ram_we = (dmem_we && (console_we == 1'b0) && (led_we == 1'b0) && (hex_we == 1'b0)) ? 1'b1 : 1'b0;
 
 always @ (posedge clk)
     if (rst)
         LEDR <= 1'b0;
     else if (led_we == 1'b1)
         LEDR <= dmem_wdata[9:0];
+		  
+always @ (posedge clk)
+	 if (rst)
+		  hex_value <= 1'b0;
+	 else if (hex_we == 1'b1)
+		  hex_value <= dmem_wdata[23:0];
 
 
 memory #(.HEX(HEX)) mymemory (.clk(clk), .imem_addr(imem_addr), 
