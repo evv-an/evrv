@@ -1,4 +1,4 @@
-module soc(input clk, input rst, output reg [9:0]LEDR);
+module soc #(parameter HEX = "") (input clk, input rst, output reg [9:0]LEDR);
 
 wire [31:0] imem_addr;
 wire [31:0] imem_rdata;
@@ -25,9 +25,9 @@ always @ (posedge clk)
         LEDR <= dmem_wdata[9:0];
 
 
-memory mymemory(.clk(clk), .imem_addr(imem_addr), 
-                .imem_rdata(imem_rdata), .dmem_addr(dmem_addr), 
-                .dmem_rdata(dmem_rdata), .dmem_wdata(dmem_wdata),
-                .dmem_be(dmem_be), .dmem_we(ram_we));
+memory #(.HEX(HEX)) mymemory (.clk(clk), .imem_addr(imem_addr), 
+                             .imem_rdata(imem_rdata), .dmem_addr(dmem_addr), 
+                             .dmem_rdata(dmem_rdata), .dmem_wdata(dmem_wdata),
+                             .dmem_be(dmem_be), .dmem_we(ram_we));
                 
 endmodule

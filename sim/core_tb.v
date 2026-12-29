@@ -8,6 +8,9 @@ module core_tb;
 
     localparam DATA_WORD = 256;   // data region starts at byte 0x400
 
+    reg [31:0] image [0:4095];
+    reg [31:0] word;
+    integer i;
     integer errors = 0;
     integer cycles;
 
@@ -24,13 +27,25 @@ module core_tb;
 
     task check_mem(input [7:0] w, input [31:0] expected);
     begin
-        if (dut.mymemory.mem[DATA_WORD + w] == expected)
-            $display("PASS  data[%0d]=%h", w, dut.mymemory.mem[DATA_WORD + w]);
+        word = {dut.mymemory.lane3.mem[DATA_WORD + w], dut.mymemory.lane2.mem[DATA_WORD + w],
+                dut.mymemory.lane1.mem[DATA_WORD + w], dut.mymemory.lane0.mem[DATA_WORD + w]};
+        if (word == expected)
+            $display("PASS  data[%0d]=%h", w, word);
         else begin
-            $display("FAIL  data[%0d]=%h  expected=%h", w, dut.mymemory.mem[DATA_WORD + w], expected);
+            $display("FAIL  data[%0d]=%h  expected=%h", w, word, expected);
             errors = errors + 1;
         end
     end
+    endtask
+
+    // memory is split into byte lanes, so words go through a buffer
+    task load_image;
+        for (i = 0; i < 4096; i = i + 1) begin
+            dut.mymemory.lane0.mem[i] = image[i][7:0];
+            dut.mymemory.lane1.mem[i] = image[i][15:8];
+            dut.mymemory.lane2.mem[i] = image[i][23:16];
+            dut.mymemory.lane3.mem[i] = image[i][31:24];
+        end
     endtask
 
     // run one instruction to completion (loads stall for a cycle)
@@ -44,8 +59,9 @@ module core_tb;
     endtask
 
     initial begin
-        $readmemh("sim/program.hex", dut.mymemory.mem);
-        $readmemh("sim/data.hex", dut.mymemory.mem, DATA_WORD);
+        $readmemh("sim/program.hex", image);
+        $readmemh("sim/data.hex", image, DATA_WORD);
+        load_image;
 
         @(negedge clk);   // hold reset through the first rising edge, so pc starts at 0
         rst = 0;
