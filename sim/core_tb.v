@@ -48,12 +48,12 @@ module core_tb;
         end
     endtask
 
-    // run one instruction to completion (loads stall for a cycle)
+    // run one instruction to completion
     task step;
     begin
-        $display("pc=%h  instr=%h", dut.mycore.pc, dut.mycore.instr);
-        while (dut.mycore.stall)
+        while (!dut.mycore.done)
             @(negedge clk);
+        $display("pc=%h  instr=%h", dut.mycore.pc, dut.mycore.instr);
         @(negedge clk);
     end
     endtask
@@ -133,7 +133,7 @@ module core_tb;
 
         // fourth part: branches, lui, auipc, jal and jalr. Run until the program reaches its final self-loop.
         cycles = 0;
-        while (dut.mycore.pc != 32'h000001FC && cycles < 200) begin
+        while (dut.mycore.pc != 32'h000001FC && cycles < 5000) begin
             @(negedge clk);
             cycles = cycles + 1;
         end
