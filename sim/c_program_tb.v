@@ -49,6 +49,8 @@ module c_program_tb;
         else
             $display("main returned %0d (%0d cycles)", mysoc.mycore.my_regfile.regs[10], cycles);
         $display("%b", mysoc.LEDR);
+        if ({mysoc.mymemory.lane3.mem[0], mysoc.mymemory.lane2.mem[0], mysoc.mymemory.lane1.mem[0], mysoc.mymemory.lane0.mem[0]} !== image[0])
+            $display("FAIL  RAM word 0 was overwritten");
         $finish;
     end
 
