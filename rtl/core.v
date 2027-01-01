@@ -2,16 +2,17 @@ module core(input clk,
             input rst,
             input [31:0] imem_rdata,
             input [31:0] dmem_rdata,
+            input dmem_ready,
             output [31:0] imem_addr,
             output [31:0] dmem_addr,
             output [31:0] dmem_wdata,
             output [3:0] dmem_be,
+            output dmem_valid,
             output dmem_we
 );
 
 reg [31:0] pc;
 wire [31:0] pc_plus4 = pc + 32'd4;
-reg load_ready;
 
 wire [31:0] instr = imem_rdata;
 wire [11:0] imm_i = instr[31:20];
@@ -35,7 +36,7 @@ wire [31:0] rs2_data;
 wire [31:0] load_data = dmem_rdata;
 
 wire is_load = (opcode == 7'b0000011) ? 1'b1 : 1'b0;
-wire stall = (is_load && !load_ready) ? 1'b1 : 1'b0;
+wire stall = (is_load && !dmem_ready) ? 1'b1 : 1'b0;
 wire is_store = (opcode == 7'b0100011) ? 1'b1 : 1'b0;
 wire is_itype = (opcode == 7'b0010011) ? 1'b1 : 1'b0;
 wire is_rtype = (opcode == 7'b0110011) ? 1'b1 : 1'b0;
@@ -93,6 +94,7 @@ assign dmem_addr = alu_result;
 assign dmem_wdata = store_data;
 assign dmem_be = byte_en;
 assign dmem_we = is_store;
+assign dmem_valid = (is_load == 1'b1) ? 1'b1 : 1'b0;
 
 regfile my_regfile(clk, reg_write, rs1, rs2, rd, wb_data, rs1_data, rs2_data);
 alu my_alu(rs1_data, alu_b, alu_control, alu_result);
@@ -102,11 +104,5 @@ always @ (posedge clk)
         pc <= 32'd0;
     else if (stall == 1'b0)
         pc <= pc_next;
-
-always @ (posedge clk)
-    if (rst)
-        load_ready <= 1'b0;
-    else 
-        load_ready <= stall;
 
 endmodule

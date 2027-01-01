@@ -8,12 +8,15 @@ wire [31:0] ram_rdata;
 wire [31:0] dmem_wdata;
 wire [3:0] dmem_be;
 wire dmem_we;
+wire dmem_valid;
+reg dmem_ready;
 
 core mycore(.clk(clk), .rst(rst),
             .imem_addr(imem_addr), .imem_rdata(imem_rdata),
             .dmem_addr(dmem_addr), .dmem_rdata(dmem_rdata),
             .dmem_wdata(dmem_wdata), .dmem_be(dmem_be),
-            .dmem_we(dmem_we));
+            .dmem_we(dmem_we), .dmem_valid(dmem_valid),
+            .dmem_ready(dmem_ready));
 
 wire console_we = (dmem_we && dmem_addr == 32'h10000000) ? 1'b1 : 1'b0;
 wire led_we = (dmem_we && dmem_addr == 32'h20000000) ? 1'b1 : 1'b0;
@@ -32,6 +35,14 @@ always @ (posedge clk)
 		  hex_value <= 1'b0;
 	 else if (hex_we == 1'b1)
 		  hex_value <= dmem_wdata[23:0];
+
+always @ (posedge clk)
+    if (rst)
+        dmem_ready <= 1'b0;
+    else if (dmem_valid && !dmem_ready)
+        dmem_ready <= 1'b1;
+    else
+        dmem_ready <= 1'b0;
 
 
 memory #(.HEX(HEX)) mymemory (.clk(clk), .imem_addr(imem_addr), 
